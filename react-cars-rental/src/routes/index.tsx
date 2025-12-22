@@ -1,0 +1,56 @@
+import HomePage from "@/app/pages/home-page"
+import AboutPage from "@/app/pages/about-page"
+import DashboardPage from "@/app/pages/dashboard-page"
+import LoginPage from "@/app/auth/login-page";
+import ProfilePage from "@/app/pages/profile-page";
+
+// interface RouteConfig {
+//   path: string;
+//   element: JSX.Element;
+//   isIndex?: boolean;
+//   requiresAuth?: boolean;
+//   roles?: string[];
+// }
+
+export const PUBLIC_ROUTES = [
+    {
+        path: '/',
+        element: <HomePage/>
+    },
+    {
+        path: '/about',
+        element: <AboutPage/>
+    },
+    {
+        path: '/contact',
+        element: <AboutPage/>
+    },
+    {
+        path: '/login',
+        element: <LoginPage authType="login"/>
+    },
+    {
+        path: '/register',
+        element: <LoginPage authType="register"/>
+    }
+];
+
+export const PROTECTED_ROUTES = [
+    {
+        path: '/dashboard',
+        element: <DashboardPage/>
+    },
+    {
+        path: '/profile',
+        element: <ProfilePage/>
+    }
+]
+
+// export const ADMIN_ROUTES= [
+//   {
+//     path: '/admin',
+//     element: <AdminPage />,
+//     requiresAuth: true,
+//     roles: ['admin', 'super_admin'],
+//   },
+// ];
