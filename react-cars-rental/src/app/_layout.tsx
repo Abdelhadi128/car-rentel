@@ -6,14 +6,10 @@ export default function Layout() {
     return (
         <main>
             <NavBar/>
-            <div className="mt-18">
+            <div className="">
                 <Outlet/>
             </div>
-            <footer className="w-full h-20 dark:bg-primary">
-                <p className="text-xs text-muted-foreground text-center md:text-left">
-                    © {2026} CarRental. All rights reserved. Made with 💜.
-                </p>
-            </footer>
+            <Footer/>
         </main>
     )
 }

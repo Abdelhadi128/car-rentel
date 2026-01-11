@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { P } from "@/components/ui/typography"
-import { Cog, Tag, CalendarCheck } from "lucide-react"
+import { Cog, Tag, CalendarCheck, Heart } from "lucide-react"
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+// Kept data exactly as you provided
 const carsList = [
   {
     id: 2,
@@ -105,47 +106,53 @@ const carsList = [
     status: "available",
   },
 ];
+
 export default function CarCard({ car, key, carsList }: { car: any, key: number }) {
   const navigate = useNavigate()
-  // Determine status styles dynamically
+  // Logic kept exactly the same
   const statusStyles = car.status === 'available' 
     ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20' 
     : 'bg-rose-500/10 text-rose-700 border-rose-500/20';
 
 
   return (
-    <Card className="relative w-full max-w-sm cursor-pointer hover:shadow-xl transition-all duration-300 border-border/50 overflow-hidden group flex flex-col justify-between">
-      {/* <div className="absolute bg-white/20"></div> */}
-      {/* Status Badge */}
-      <div className={`absolute top-4 right-4 z-20 px-3 py-1 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-wider backdrop-blur-md border ${statusStyles}`}>
+    <Card className="relative w-full max-w-sm cursor-pointer transition-all duration-300 border-border/40 hover:border-primary/50 hover:shadow-[0_10px_40px_-10px_rgba(160,84,241,0.2)] hover:-translate-y-1 overflow-hidden group rounded-3xl bg-white dark:bg-neutral-900">
+      
+      {/* Status Badge - Design Updated */}
+      {/* <div className={`absolute top-4 left-4 z-20 px-3 py-1 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-wider backdrop-blur-md border shadow-sm ${statusStyles}`}>
         {car.status}
-      </div>
+      </div> */}
 
-      {/* Image Section */}
-      <div className="w-full h-48 overflow-hidden bg-muted">
+      {/* Image Section - Design Updated (Taller and cleaner) */}
+      <div className="w-full h-64 overflow-hidden bg-muted relative">
         <img 
           src={`${carsList.image ? carsList?.image : 'https://tse1.mm.bing.net/th/id/OIP.rkNVgUktHOOnzYM2C35_IwHaHa?w=1200&h=1200&rs=1&pid=ImgDetMain&o=7&rm=3'}`}
           alt={car.name} 
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
         />
+        {/* Visual flair: gradient overlay */}
+        <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent pointer-events-none" />
       </div>
 
-      <CardContent className="p-5">
-        {/* Header Section */}
-        <CardHeader className="p-0 mb-4">
-          <CardTitle className="text-xl font-bold leading-tight truncate">{carsList.name}</CardTitle>
+      <CardContent className="p-6">
+        {/* Header Section - Design Updated */}
+        <CardHeader className="p-0 mb-4 flex flex-row justify-between items-start">
+          <div className="flex-1">
+            <CardTitle className="text-xl font-bold leading-tight truncate text-foreground">{carsList.name}</CardTitle>
+            <p className="text-sm text-muted-foreground font-medium mt-1">{carsList.license_plate}</p>
+          </div>
         </CardHeader>
 
-        {/* Specifications Grid */}
-        <div className="grid grid-cols-2 gap-4 mb-6">
-          <div className="flex items-center gap-2 text-muted-foreground">
+        {/* Specifications Grid - Design Updated (Chips style) */}
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          <div className="flex items-center gap-3 p-3 bg-muted/40 rounded-xl border border-border/30 hover:bg-muted/60 transition-colors">
             <div className="p-1.5 bg-primary/10 rounded-md text-primary">
               <Cog className="w-4 h-4" />
             </div>
             <span className="text-sm font-medium text-foreground">{carsList.transmission_type}</span>
           </div>
           
-          <div className="flex items-center gap-2 text-muted-foreground">
+          <div className="flex items-center gap-3 p-3 bg-muted/40 rounded-xl border border-border/30 hover:bg-muted/60 transition-colors">
             <div className="p-1.5 bg-primary/10 rounded-md text-primary">
               <Tag className="w-4 h-4" />
             </div>
@@ -153,22 +160,25 @@ export default function CarCard({ car, key, carsList }: { car: any, key: number 
           </div>
         </div>
 
-        {/* Price Section */}
-        <div className="flex items-end justify-between border-t pt-4 mt-2 mb-4">
-          <P className="text-sm text-muted-foreground mb-1">Daily Price</P>
-          <div className="text-right">
-            <P className="text-2xl font-bold text-primary">{carsList.price_per_day}</P>
-            <P className="text-xs text-muted-foreground font-normal">DH / Day</P>
+        {/* Price Section - Design Updated */}
+        <div className="flex items-center justify-between mb-5 border-t border-border/50 pt-4">
+          <div>
+            <P className="text-xs text-muted-foreground font-medium">Daily Price</P>
+            <div className="flex items-baseline gap-1">
+              <P className="text-2xl font-extrabold text-primary">{carsList.price_per_day}</P>
+              <span className="text-sm text-muted-foreground">DH</span>
+            </div>
+          </div>
+          
+          {/* Decorative Icon */}
+          <div className="hidden sm:block text-muted-foreground/20">
+             <Heart className="w-8 h-8" />
           </div>
         </div>
 
-        {/* 
-          Reservation "Static" Button 
-          Note: Using a 'div' styled as a button to avoid invalid HTML nesting 
-          since the parent CarsDrawer component wraps this Card in a <button>.
-        */}
+        {/* Button - Design Updated */}
         <div className="mt-2">
-          <Button  className="w-full h-10 z-50" onClick={()=>navigate(`reservation/${car.id}`)}>
+          <Button className="w-full h-11 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl shadow-md transition-all" onClick={()=>navigate(`reservation/${car.id}`)}>
             <CalendarCheck className="mr-2 h-4 w-4" />
             Reserve Now
           </Button>
