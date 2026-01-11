@@ -3,6 +3,8 @@ import AboutPage from "@/app/pages/about-page"
 import DashboardPage from "@/app/pages/dashboard-page"
 import LoginPage from "@/app/auth/login-page";
 import ProfilePage from "@/app/pages/profile-page";
+import ReservationPage from "@/app/pages/reservation-page";
+import ReservationSection from "@/app/pages/reservation-page";
 
 // interface RouteConfig {
 //   path: string;
@@ -32,7 +34,11 @@ export const PUBLIC_ROUTES = [
     {
         path: '/register',
         element: <LoginPage authType="register"/>
-    }
+    },
+    {
+        path: '/reservation/:id',
+        element: <ReservationPage/>
+    },
 ];
 
 export const PROTECTED_ROUTES = [

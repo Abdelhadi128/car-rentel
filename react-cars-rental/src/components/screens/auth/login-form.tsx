@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { H1 } from "@/components/ui/typography";
 import { useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
+import axios from "axios";
 
 export default function SignupForm() {
     const email = useRef<HTMLInputElement>()
@@ -12,24 +13,38 @@ export default function SignupForm() {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 
-    const handleSubmit = (e)=>{
+    const handleSubmit = async (e: React.FormEvent)=>{
         e.preventDefault()
         const emailValue = email.current?.value || ""
 
         if(!emailValue){
             setErrors((prev)=>({...prev, email: "Email is required"}))
+            return;
         }else if(!emailRegex.test(emailValue)){
             setErrors((prev)=>({...prev, email: "Please enter a valid email address"}))
+            return;
         }else{
             setErrors((prev)=>({...prev, email: ""}))
         }
 
         if(!password.current.value){
             setErrors((prev)=>({...prev, password: "Password is required"}))
+            return;
         }else{
             setErrors((prev)=>({...prev, password: ""}))
         }
-        //submit form
+        
+        const formData = {
+            email: email.current?.value,
+            password: password.current?.value,
+        }
+
+        try{
+            const response = await axios.post('http://localhost:8000/api/login', formData);
+            console.log(response);
+        }catch(error){
+            console.error("There was an error!", error);
+        }
 
     }
     return (
