@@ -17,11 +17,21 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+        $middleware->statefulApi();
+
+        // // permission middlewares
+        // $middleware->alias([
+        //     'role'=> \Spatie\Permission\Middleware\RoleMiddleware::class,
+        //     'permission'=> \Spatie\Permission\Middleware\PermissionMiddleware::class,
+        //     'role_or_permition'=> \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+        // ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

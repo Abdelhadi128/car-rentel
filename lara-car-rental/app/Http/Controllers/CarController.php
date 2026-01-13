@@ -2,19 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Routing\Controller;
 use App\Http\Requests\CarRequest;
 use App\Models\Car;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CarController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+
+    public function __construct(){
+        $this->middleware('auth:sanctum')->only(['store', 'update', 'show', 'delete']);
+    }
+
+    public function index(Request $request)
     {
-        $cars = Car::all();
-        return $cars;
+        $prePage = $request->input('per_page', 9);
+        if(Gate::allows('only_admins')){
+            $cars = Car::with('maintenaences')->latest()->paginate(9);
+        }else{
+            $cars = Car::latest()->paginate(9);
+        }
+
+        return response()->json([
+            'success' => true,
+            'cars' => $cars,
+        ]);
     }
 
     /**
@@ -22,7 +39,28 @@ class CarController extends Controller
      */
     public function store(CarRequest $car)
     {
-        dd($car->validated());
+        if(!Gate::allows('only_admins')){
+            return response()->json([
+                'message' => 'You are not authorized to perform this action.'
+            ]);
+        }
+        
+        try{
+            $car = $car->validated();
+            Car::create($car);
+            return response()->json([
+                'message' => 'Car created successfully'
+            ],201);
+        }catch(QueryException $e){
+            return response()->json([
+                'message'=> $e->getMessage()
+
+            ], 500);
+        }catch(\Exception $e){
+            return response()->json([
+                'message'=> $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -30,15 +68,43 @@ class CarController extends Controller
      */
     public function show(Car $car)
     {
-        //
+        try{
+            return response()->json([
+                'car' => $car,
+            ], 201);
+        }catch(QueryException $e){
+            return response()->json([
+                'message'=> $e->getMessage()
+
+            ], 500);
+        }catch(\Exception $e){
+            return response()->json([
+                'message'=> $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Car $car)
+    public function update(CarRequest $request, Car $car)
     {
-        //
+        try{
+            $carData = $request->validated();
+            $car->fill($carData)->save();
+            return response()->json([
+                'message' => 'Car updated successfully',
+            ], 200);
+        }catch(QueryException $e){
+            return response()->json([
+                'message'=> $e->getMessage()
+
+            ], 500);
+        }catch(\Exception $e){
+            return response()->json([
+                'message'=> $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -46,6 +112,19 @@ class CarController extends Controller
      */
     public function destroy(Car $car)
     {
-        //
+        try{
+            $car->delete();
+            return response()->json([
+                'message' => 'Car deleted successfully',
+            ], 200);
+        }catch(QueryException $e){
+            return response()->json([
+                'message'=> $e->getMessage()
+            ], 500);
+        }catch(\Exception $e){
+            return response()->json([
+                'message'=> $e->getMessage()
+            ], 500);
+        }
     }
 }

@@ -18,4 +18,12 @@ class Car extends Model
         'price_per_day',
         'status',
     ];
+
+    public function reservations(){
+        return $this->hasMany(Reservation::class);
+    }
+
+    public function maintenaences(){
+        return $this->hasMany(CarMaintenance::class);
+    }
 }

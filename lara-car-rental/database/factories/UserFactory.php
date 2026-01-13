@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\userRole;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -30,6 +31,7 @@ class UserFactory extends Factory
             'image'=> fake()->imageUrl(600, 600, $gender, false),
             'email' => fake()->unique()->safeEmail(),
             'phone'=> fake()->phoneNumber(),
+            'role'=>fake()->randomElement([userRole::ADMINE, userRole::USER]),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),

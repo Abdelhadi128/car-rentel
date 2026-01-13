@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('image');
             $table->string('car_type');
             $table->string('transmission_type');
-            $table->string('seats');
+            $table->integer('seats');
             $table->string('name');
             $table->integer('price_per_day');
             $table->string('status')->default('available');

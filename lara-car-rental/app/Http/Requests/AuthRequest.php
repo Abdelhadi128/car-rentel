@@ -24,10 +24,11 @@ class AuthRequest extends FormRequest
         return [
             "first_name" => ["required", "string", "max:255"],
             "last_name" => ["required", "string", "max:255"],
-            "image" => ["nullable", "string", "max:255"],
+            "image" => ["nullable","mimes:png,jpg,jpeg", "string", "size:10242"],
+            "role" => ["string"],
             "email" => ["required", "string", "email", "max:255", "unique:users,email"],
             "phone" => ["nullable", "string", "max:20"],
-            "password" => ["required", "string", "min:8"],
+            "password" => ["required", "string", "min:8", 'confirmed'],
         ];
     }
 }

@@ -26,6 +26,7 @@ class UserRequest extends FormRequest
             "last_name" => ["required", "string", "max:255"],
             "image" => ["nullable", "string", "max:255"],
             "email" => ["required", "string", "email", "max:255", "unique:users,email"],
+            "role" => ['string'],
             "phone" => ["nullable", "string", "max:20"],
             "password" => ["required", "string", "min:8"],
         ];
