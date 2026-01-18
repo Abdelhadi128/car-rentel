@@ -80,7 +80,7 @@ class UserController extends Controller
         if(!Gate::allows('only_admins') && $user->id !== Auth::user()->id){
             return response()->json(['message'=> 'You are not authorized to perform this action.'],403);
         }
-        
+
         $fields = $request->validated();
 
         if(empty($fields['password'])){
@@ -90,7 +90,7 @@ class UserController extends Controller
         }
 
         $user->update($fields);
-            return response()->json([
+        return response()->json([
             'success'=> true,
             'data'=> $user
         ]);
@@ -104,7 +104,7 @@ class UserController extends Controller
         if(!Gate::allows('only_admins')){
             return response()->json([
                 'message' => 'You are not authorized to perform this action.'
-            ]);
+            ], 403);
         }
 
         $user->delete();

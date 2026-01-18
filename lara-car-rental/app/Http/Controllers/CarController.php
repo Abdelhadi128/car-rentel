@@ -23,7 +23,7 @@ class CarController extends Controller
     {
         $prePage = $request->input('per_page', 9);
         if(Gate::allows('only_admins')){
-            $cars = Car::with('maintenaences')->latest()->paginate(9);
+            $cars = Car::with('maintenaences')->latest()->paginate();
         }else{
             $cars = Car::latest()->paginate(9);
         }
@@ -42,9 +42,9 @@ class CarController extends Controller
         if(!Gate::allows('only_admins')){
             return response()->json([
                 'message' => 'You are not authorized to perform this action.'
-            ]);
+            ], 403);
         }
-        
+
         try{
             $car = $car->validated();
             Car::create($car);
@@ -70,7 +70,8 @@ class CarController extends Controller
     {
         try{
             return response()->json([
-                'car' => $car,
+                'success'=> true,
+                'data' => $car,
             ], 201);
         }catch(QueryException $e){
             return response()->json([
@@ -89,11 +90,17 @@ class CarController extends Controller
      */
     public function update(CarRequest $request, Car $car)
     {
+        if(!Gate::allows('only_admins')){
+            return response()->json([
+                'message' => 'You are not authorized to perform this action.'
+            ], 403);
+        }
         try{
             $carData = $request->validated();
             $car->fill($carData)->save();
             return response()->json([
-                'message' => 'Car updated successfully',
+                'success' => true,
+                'data'=> $car
             ], 200);
         }catch(QueryException $e){
             return response()->json([
@@ -112,6 +119,11 @@ class CarController extends Controller
      */
     public function destroy(Car $car)
     {
+        if(!Gate::allows('only_admins')){
+            return response()->json([
+                'message' => 'You are not authorized to perform this action.'
+            ], 403);
+        }
         try{
             $car->delete();
             return response()->json([

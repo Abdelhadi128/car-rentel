@@ -21,7 +21,7 @@ class ReservationController extends Controller
         if(!Gate::allows('only_admins')){
             return response()->json([
                 'message' => 'You are not authorized to perform this action.'
-            ]);
+            ], 403);
         }
 
         return response()->json(Reservation::latest()->paginate(9));
@@ -35,12 +35,14 @@ class ReservationController extends Controller
         try{
             $new_reservation = $request->validated();
             $new_reservation['user_id'] = Auth::user()->id;
-            Reservation::create($new_reservation);
+            $reservation = Reservation::create($new_reservation);
             $car = Car::find($new_reservation['car_id']);
 
             $car->update(['status' => 'rented']);
             return response()->json([
-                'success' => 'reservation created successfully'
+                'success' => true,
+                'data' => $reservation
+
             ], 201);
         }catch(QueryException $e){
             // Log the actual error for your debugging
@@ -66,10 +68,13 @@ class ReservationController extends Controller
         if(!Gate::allows('only_admins') && $reservation->user_id !== Auth::user()->id){
             return response()->json([
                 'message' => 'You are not authorized to perform this action.'
-            ]);
+            ], 403);
         }
 
-        return response()->json(Reservation::latest()->paginate(9));
+        return response()->json([
+            'success' => true,
+            'data' => $reservation,
+        ]);
     }
 
     /**
@@ -94,7 +99,7 @@ class ReservationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Updated successfully'
+            'data' => $reservation
         ]);
     }
 

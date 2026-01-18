@@ -1,8 +1,12 @@
 import { Navigate } from "react-router-dom";
-import { isAuthenticated } from "@/utils/auth";
-
+import {useAuth} from '@/context/AuthContext.tsx'
+import { Spinner } from "../ui/spinner";
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
-    if (!isAuthenticated()) {
+    const {user, loading} = useAuth()
+    if (loading) {
+        return <Spinner/>
+    }
+    if (!user) {
         return <Navigate to='/login' replace />
     }
     return children;

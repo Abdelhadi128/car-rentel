@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CarController;
+use App\Http\Controllers\CarMaintenanceController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
@@ -29,15 +30,10 @@ Route::apiResource('users', UserController::class)->middleware('auth:sanctum');
 // resevations
 Route::apiResource('reservation', ReservationController::class)->middleware('auth:sanctum');
 
-// Route::middleware('auth:sanctum')->group(function () {
-//     Route::post('cars', [CarController::class, 'store'])
-//         ->middleware('permission:create cars');
-
-//     Route::put('cars/{car}', [CarController::class, 'update'])
-//         ->middleware('permission:edit cars');
-
-//     Route::delete('cars/{car}', [CarController::class, 'destroy'])
-//         ->middleware('permission:delete cars');
-// });
+//Cars
 
 Route::apiResource('car', CarController::class);
+
+
+// Maintenance
+Route::apiResource('maintenance',CarMaintenanceController::class)->middleware('auth:sanctum');
