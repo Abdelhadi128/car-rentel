@@ -24,11 +24,10 @@ class UserRequest extends FormRequest
         return [
             "first_name" => ["required", "string", "max:255"],
             "last_name" => ["required", "string", "max:255"],
-            "image" => ["nullable", "string", "max:255"],
+            "image" => ["nullable", "file", "mimetypes:image/png,image/jpeg,image/jpg,image/svg+xml", "max:2048"],
             "email" => ["required", "string", "email", "max:255", "unique:users,email"],
             "role" => ['string'],
             "phone" => ["nullable", "string", "max:20"],
-            "password" => ["required", "string", "min:8"],
         ];
     }
 }

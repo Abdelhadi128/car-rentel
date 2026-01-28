@@ -5,15 +5,18 @@ import { ThemeProvider } from './providers/theme-provide.tsx'
 import App from '@/app/index.tsx'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext.tsx'
+import { CarsProvider } from './context/carContext.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
-      <BrowserRouter>
-        <ThemeProvider defaultTheme='light' storageKey='vite-ui-theme'>
-          <App/>
-        </ThemeProvider>
-      </BrowserRouter>
+      <CarsProvider>
+        <BrowserRouter>
+          <ThemeProvider defaultTheme='light' storageKey='vite-ui-theme'>
+            <App/>
+          </ThemeProvider>
+        </BrowserRouter>
+      </CarsProvider>
     </AuthProvider>
   </StrictMode>
 )

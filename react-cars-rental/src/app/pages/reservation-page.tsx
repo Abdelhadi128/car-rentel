@@ -1,79 +1,113 @@
 import { Button } from "@/components/ui/button";
 import { H2 } from "@/components/ui/typography";
-import axios from "axios";
-import { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
-import { Calendar, Gauge, Tag, MapPin, Clock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Calendar, Gauge, Tag, Clock } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import type {   ReservationErrors, ReservationFormData } from "@/types/reservations";
+import toast from "react-hot-toast";
+import { useCars } from "@/context/carContext";
+import { useReservation } from "@/hooks/useReservation";
+import { reservationService } from "@/services/reservation/reservationService";
+import { validateDateRange } from "@/utils/dateHelper";
+import Loading from "@/components/screens/loading";
 
 export default function ReservationPage() {
+  const {user} = useAuth()
+  const navigate = useNavigate()
+  const {id} = useParams<{id:string}>();
 
-  type ErrorsState = {
-    startDate: string,
-    endDate: string,
-    price: number
-  }
+  const {getCarById, loading: carsLoading} = useCars()
+  const {submitting, createReservation} = useReservation()
 
-  const {id} = useParams();
-  const startDateRef = useRef<HTMLInputElement>(null);
-  const endDtateRef = useRef<HTMLInputElement>(null);
-  
-  const [errors, setErrors] = useState<ErrorsState>({startDate: '', endDate: '', price: 0});
-  
-  // Updated State: Now storing the full car object to display image/name
-  const [car, setCar] = useState<any>(null);
-  const [carPrice, setCarPrice] = useState<number>(0);
+  // get the car from context
+  const car = id ? getCarById(parseInt(id)) : undefined
+
+  const [formData, setFormData] = useState<ReservationFormData>({
+    startDate: '',
+    endDate: '' ,
+  })
+
+  const [errors, setErrors] = useState<ReservationErrors>({startDate: '', endDate: ''});
 
   useEffect(()=>{
-    const fetchCarDetails = async (carId: number)=>{
-      try{
-        const response = await axios.get(`http://localhost:8000/api/cars/${carId}`);
-        const carData = response.data.car;
-        
-        // Update both the price and the full car object
-        setCar(carData); 
-        setCarPrice(carData.price_per_day);
-        
-        console.log('Car Details:', carData);
-      }catch(error){
-        console.error('Error fetching car details:', error);
+    if(!user){
+      toast.error('Please login to make a reservation')
+      navigate('/login', {state: {from: `/reservation/${id}`}})
+    }
+  }, [user, navigate, id])
+
+  useEffect(()=>{
+    if(!carsLoading && !car ){
+        toast.error('Car not found')
+        navigate('/')
+    }
+  }, [car, carsLoading, navigate])
+
+    const days = car
+    ? reservationService.calculateDays(formData.startDate, formData.endDate)
+    : 0;
+
+  const totalPrice = car ? reservationService.calculateTotalPrice(formData.endDate, formData.startDate, car.price_per_day) : 0
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>)=> {
+    const {name, value} = e.target
+
+    setFormData((prev)=> ({...prev, [name]: value}))
+
+    setErrors((prev)=>({
+      ...prev, [name]: ""
+    }))
+  }
+
+   const validateForm = (): boolean => {
+    const newErrors: ReservationErrors = {
+      startDate: '',
+      endDate: '',
+    };
+
+    if (!formData.startDate) {
+      newErrors.startDate = 'Start date is required';
+    }
+
+    if (!formData.endDate) {
+      newErrors.endDate = 'End date is required';
+    }
+
+    if (formData.startDate && formData.endDate) {
+      const dateError = validateDateRange(formData.startDate, formData.endDate);
+      if (dateError) {
+        newErrors.general = dateError;
+        toast.error(dateError);
       }
     }
-    if(id){
-      fetchCarDetails(parseInt(id));
-    }
-  }, [id])
+
+    setErrors(newErrors);
+    return !newErrors.startDate && !newErrors.endDate && !newErrors.general;
+  };
 
   const handleSublit = async (e: React.FormEvent)=>{
     e.preventDefault();
-    const startDate = startDateRef.current;
-    const endDate = endDtateRef.current;
 
-    if(!startDate?.value ){
-      setErrors((prev)=> ({...prev, startDate: 'Start Date is required'}))
+   if(!validateForm()){
       return;
-    }else{
-      setErrors((prev)=> ({...prev, startDate: ''}))
-    }
-    if(!endDate?.value){
-      setErrors((prev)=> ({...prev, endDate: 'End Date is required'}))
-      return;
-    }else{
-      setErrors((prev)=> ({...prev, endDate: ''}))
-    }
-
-    const reservationData = {
-      user_id: 1, 
-      car_id: id,
-      start_date: startDate?.value,
-      end_date: endDate?.value,
-      total_price: carPrice // Note: This logic calculates price per day, not total. You may want to calculate (End - Start) * Price here.
-    }
-
-    const response = await axios.post(`http://localhost:8000/api/reservations`, reservationData);
-    console.log('Reservation Response:', response);
-    
+   }
+   const data = {
+    car_id: car.id,
+    start_date: formData.startDate,
+    end_date: formData.endDate,
+    total_price: totalPrice 
+   }
+   const result = await createReservation(data)
+   if(result.success){
+    navigate('/')
+   }
   }
 
+  if(carsLoading){
+    <Loading/>
+  }
+  
   return (
     <section className="w-full min-h-screen flex flex-col items-center justify-center relative overflow-hidden">
       
@@ -98,7 +132,7 @@ export default function ReservationPage() {
           
           {/* LEFT: Car Summary & Visuals */}
           <div className="p-0 relative flex flex-col">
-            <div className="relative h-64 md:h-full min-h-[300px] bg-neutral-100 dark:bg-neutral-800">
+            <div className="relative h-64 md:h-full min-h-100 bg-neutral-100 dark:bg-neutral-800">
               {car && (
                 <img 
                   src='/images/mercedess.png' 
@@ -107,7 +141,7 @@ export default function ReservationPage() {
                 />
               )}
               {/* Gradient Overlay for Text Readability */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent md:bg-gradient-to-r" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent md:bg-linear-to-r" />
               
               {/* Car Info Overlay */}
               <div className="absolute bottom-0 left-0 w-full p-6 md:p-8">
@@ -132,7 +166,7 @@ export default function ReservationPage() {
               <p className="text-muted-foreground">Select your dates to reserve this vehicle.</p>
             </div>
 
-            <form className="space-y-6">
+            <form className="space-y-6" onSubmit={handleSublit}>
               {/* Date Inputs */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-2">
@@ -140,7 +174,8 @@ export default function ReservationPage() {
                     <Calendar className="w-4 h-4 text-primary" /> Start Date
                   </label>
                   <input 
-                    ref={startDateRef} 
+                    disabled={submitting}
+                    onChange={handleChange}
                     type="date" 
                     className={`w-full h-11 px-3 rounded-lg border border-input bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all ${errors.startDate ? 'border-red-500' : ''}`}
                   />
@@ -152,7 +187,8 @@ export default function ReservationPage() {
                     <Calendar className="w-4 h-4 text-primary" /> End Date
                   </label>
                   <input 
-                    ref={endDtateRef} 
+                    disabled={submitting}
+                    onChange={handleChange} 
                     type="date" 
                     className={`w-full h-11 px-3 rounded-lg border border-input bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all ${errors.endDate ? 'border-red-500' : ''}`}
                   />
@@ -167,16 +203,24 @@ export default function ReservationPage() {
                   <p className="text-sm text-muted-foreground">Excludes taxes</p>
                 </div>
                 <div className="text-right">
-                  <span className="text-2xl font-black text-primary">{carPrice}</span>
+                  <span className="text-2xl font-black text-primary">{car?.price_per_day}</span>
                   <span className="text-sm font-bold text-muted-foreground"> DH</span>
                 </div>
               </div>
 
+              {/* Duration */}
+              {days > 0 && (
+                <div className="flex justify-between items-center text-sm px-1">
+                  <span className="text-muted-foreground font-medium">Duration:</span>
+                  <span className="font-bold">{days} day{days > 1 ? 's' : ''}</span>
+                </div>
+              )}
+
               {/* Submit Button */}
               <Button 
-                type="button" // Changed to button to prevent default form submission if not handled by submit event
+                disabled={submitting}
+                type="submit" // Changed to button to prevent default form submission if not handled by submit event
                 className="w-full h-12 text-base font-bold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 transition-all transform hover:scale-[1.01]" 
-                onClick={(e)=>handleSublit(e)}
               >
                 Confirm Reservation
               </Button>

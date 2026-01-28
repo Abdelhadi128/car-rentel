@@ -89,7 +89,7 @@ export default function LoginForm() {
     setIsSubmitting(true);
 
     try {
-      const response = await login(formData);
+      const response = await login({...formData, remember:false});
       
       if (response.success) {
         navigate("/dashboard");

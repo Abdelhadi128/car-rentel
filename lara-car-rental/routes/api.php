@@ -14,7 +14,7 @@ Route::get('/user', function(Request $request){
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('web');
 
-Route::post('/login', [AuthController::class,'login'])->middleware('web');
+Route::post('/login', action: [AuthController::class,'login'])->middleware('web');
 
 
 Route::post('/logout', [AuthController::class,'logout'])->middleware('auth:sanctum');
@@ -26,6 +26,8 @@ Route::get('/cars/{car}', [CarController::class,'show']);
 
 // users
 Route::apiResource('users', UserController::class)->middleware('auth:sanctum');
+
+Route::post('/user/avatar', [UserController::class,'updateAvatar'])->middleware('auth:sanctum');
 
 // resevations
 Route::apiResource('reservation', ReservationController::class)->middleware('auth:sanctum');

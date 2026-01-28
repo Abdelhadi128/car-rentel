@@ -22,6 +22,7 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
+    // protected $appends = ['avatar_url'];
     protected $fillable = [
         'first_name',
         'last_name',
@@ -31,6 +32,14 @@ class User extends Authenticatable
         'password',
         'image',
     ];
+    protected $appends = ['avatar_url'];
+
+    public function getAvatarUrlAttribute()
+    {
+        return $this->image
+            ? url('storage/' . $this->image)
+            : null;
+    }
 
     /**
      * The attributes that should be hidden for serialization.

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AuthRequest;
 use App\Http\Requests\LoginRequest;
+use App\Http\Requests\UserRequest;
 use App\Models\User;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\QueryException;
@@ -15,16 +16,24 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+
+    public function uploadImage(AuthRequest $request){
+        if($request->hasFile('image')){
+            return $request->file('image')->store('profilse', 'public');
+        }
+        return null;
+    }
     public function register( AuthRequest $request){
         try {
             $fields = $request->validated();
 
             $fields['password'] = Hash::make($fields['password']);
+            $this->uploadImage($request) && $fields['image'] = $this->uploadImage($request);
             $user = User::create(
                 [
                     'first_name' => $fields['first_name'],
                     'last_name' => $fields['last_name'],
-                    // 'image' => $fields['image'],
+                    'image' => $fields['image'],
                     'email'=> $fields['email'],
                     'password'=> $fields['password'],
                     'phone' => $fields['phone'],
@@ -34,7 +43,6 @@ class AuthController extends Controller
 
             // 3. Log the user in automatically
             Auth::login($user);
-
             // 4. Regenerate the session (Important for security)
             $request->session()->regenerate();
 
@@ -54,7 +62,7 @@ class AuthController extends Controller
             Log::error(message: 'Registration General Error: ' . $e->getMessage());
 
             return response()->json([
-                'message' => 'An error occurred during registration.'
+                'message' => 'An error occurred during registration. '.$e->getMessage()
             ], 500);
         }
     }
@@ -74,7 +82,8 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
-
+        $user = Auth::user();
+        $user['image'] = url('storage/'.$user->image);
         return response()->json([
             'message'=>'Successfully logged in',
             'data' => Auth::user(),

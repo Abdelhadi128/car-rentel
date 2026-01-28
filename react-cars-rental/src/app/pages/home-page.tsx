@@ -2,9 +2,9 @@ import { Button } from "@/components/ui/button"
 import axios from "axios"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useEffect, useState } from "react"
-import { Spinner } from "@/components/ui/spinner"
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination"
 import CarsDrawer from "@/components/screens/home/cars-drawer"
+import Loading from "@/components/screens/loading"
 
 export default function HomePage() {
   const [cars, setCars] = useState([])
@@ -161,9 +161,7 @@ export default function HomePage() {
         {/* Content Section */}
         <div className="w-full h-full p-10 bg-white dark:bg-neutral-950 transition-colors duration-300">
           {loading ? (
-            <div className="flex justify-center items-center h-64">
-              <Spinner/>
-            </div>
+              <Loading/>
           ):(
             <>
               <CarsDrawer cars={cars}/>

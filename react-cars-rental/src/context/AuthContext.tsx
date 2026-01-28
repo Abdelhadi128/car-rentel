@@ -1,17 +1,33 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
+import axios from 'axios';
+import type { User } from '@/types';
 
+type LoginCredentials = {
+  email: string,
+  password: string,
+  remember?: boolean
+}
+
+// type RegisterCredebtials = {
+//   fistName: string,
+//   lastName: string,
+//   phone: string,
+//   email: string,
+//   image?: any,
+//   password: string,
+//   comfermation_password: string
+// }
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }: {children: React.ReactNode}) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  // Check if user is logged in on mount
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await api.get('/api/users'); // Route: Route::get('/user')...
+        const res = await api.get('/api/user');
         setUser(res.data);
       } catch (error) {
         setUser(null);
@@ -22,26 +38,33 @@ export const AuthProvider = ({ children }: {children: React.ReactNode}) => {
     
     fetchUser();
 
-    // Listen for logout event (from axios interceptor)
     const handleLogout = () => setUser(null);
     window.addEventListener('auth:logout', handleLogout);
     return () => window.removeEventListener('auth:logout', handleLogout);
   }, []);
 
-  const login = async (credentials) => {
+  const login = async (credentials: {credentials: LoginCredentials}) => {
     try {
-      // 1. Get CSRF Cookie (Required for web middleware)
-      await api.get('/sanctum/csrf-cookie');
+      // 1. Get CSRF Cookie - use full URL since it's not in /api
+      await axios.get('http://localhost:8000/sanctum/csrf-cookie', {
+        withCredentials: true
+      });
       
       // 2. Login
       const res = await api.post('/api/login', credentials);
+      console.log(res.data.data);
+      setUser(res.data.data)
       
       // 3. Fetch User
-      const userRes = await api.get('/api/users');
-      setUser(userRes.data);
-      
+      const userRes = await api.get('/api/user');
+      // setUser(userRes.data);
+      // 4. Set user to localstorege
+
       return { success: true };
     } catch (error) {
+    // console.error('Login error details:', error.response?.data);
+    // console.error('Status:', error.response?.status);
+    // console.error('Full error:', error);
       return { 
         success: false, 
         message: error.response?.data?.message || 'Login failed' 
@@ -49,9 +72,30 @@ export const AuthProvider = ({ children }: {children: React.ReactNode}) => {
     }
   };
 
+  const register = async (formData: FormData) => {
+    try{
+      await axios.get('http://localhost:8000/sanctum/csrf-cookie', {withCredentials: true})
+
+      const res = await api.post('/api/register', formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        })
+      setUser(res.data)
+
+      return {success: true}
+    }catch(error){
+      console.log(error)
+      return {
+        success: false,
+        message: error.response?.data?.message
+      }
+    }
+  }
+
   const logout = async () => {
     try {
-      await api.post('/logout');
+      await api.post('/api/logout');
     } catch (error) {
       console.error('Logout failed', error);
     } finally {
@@ -60,7 +104,7 @@ export const AuthProvider = ({ children }: {children: React.ReactNode}) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, setUser, loading, login, logout, register }}>
       {children}
     </AuthContext.Provider>
   );

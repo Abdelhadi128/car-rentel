@@ -13,5 +13,5 @@ export const saveUserToLS = (data: User)=> {
 }
 
 export const removeUserFromLS = () =>{
-    localStorage.removeItem(USER_KEY)
+    localStorage.removeItem(USER_KEY,)
 }

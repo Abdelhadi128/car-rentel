@@ -1,80 +1,87 @@
-import { Link, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Menu, X, LogOut, User, LayoutDashboard, History } from "lucide-react";
+import { useState } from "react";
 import { ModeToggle } from "../ui/mode-toggle";
+import { useAuth } from "@/context/AuthContext";
+import Loading from "../screens/loading";
+import { Button } from "../ui/button";
 
 export default function NavBar() {
     const location = useLocation();
     const [openMenu, setOpenMenu] = useState(false);
-    // const [isVisible, setIsVisible] = useState(false); // Removed if not used, or keep for scroll logic later
+    const { user, logout, loading } = useAuth();
+    const navigate = useNavigate();
 
-    const navElements = [
+    // ✅ روابط مختلفة حسب حالة المستخدم
+    const guestNavElements = [
         { path: "/", element: "Home" },
         { path: "/about", element: "About" },
         { path: "/login", element: "Login" },
         { path: "/register", element: "Register" }
     ];
 
-    // Handle scroll to show/hide navbar (Uncomment if needed)
-    // useEffect(() => {
-    //     const handleScroll = () => {
-    //         if (window.scrollY > 50) {
-    //             setIsVisible(true);
-    //         } else {
-    //             setIsVisible(false);
-    //         }
-    //     };
+    const userNavElements = [
+        { path: "/", element: "Home" },
+        { path: "/dashboard", element: "Dashboard", icon: LayoutDashboard },
+        {path: '/reservation-historique', element: 'Historique', icon: History},
+        { path: "/profile", element: "Profile", icon: User },
+    ];
 
-    //     window.addEventListener("scroll", handleScroll);
-    //     return () => window.removeEventListener("scroll", handleScroll);
-    // }, []);
+    // اختيار الروابط المناسبة
+    const navElements = user ? userNavElements : guestNavElements;
+
+    const handleLogout = async () => {
+        await logout();
+        setOpenMenu(false);
+        navigate('/login');
+    };
+
+    if (loading) {
+        return <Loading />;
+    }
 
     return (
         <nav
             className={`
-                fixed top-0 left-0 w-full z-50 transition-transform duration-300 ease-in-out
-                border-b border-border/40 bg-background/80 backdrop-blur-md
+                fixed top-0 left-0 w-full z-50 transition-all duration-300 ease-in-out
+                bg-white/60 dark:bg-neutral-950/60 backdrop-blur-xl
             `}
         >
-            <div className="flex flex-col items-center w-full relative">
-                <div className="flex px-5 md:container items-center justify-between py-4 w-full">
+            <div className="flex flex-col items-center w-full relative px-6 md:px-0">
+                <div className="flex container items-center justify-between py-4 w-full">
                     
                     {/* 1. LEFT: Logo */}
-                    {/* Added md:flex-1 to take up equal space on the left side of desktop */}
                     <div className="flex items-center justify-start w-auto md:flex-1">
-                        <div className="flex items-center group cursor-pointer">
-                            <div className="relative rounded-full p-1 bg-linear-to-tr from-primary/20 to-transparent group-hover:from-primary/40 transition-all duration-500">
-                                <img
-                                    src="/logo.png"
-                                    alt="Logo"
-                                    className="h-8 w-8 md:h-10 md:w-10 rounded-full object-cover bg-background"
-                                />
-                            </div>
-                        </div>
+                        <Link to="/" className="group cursor-pointer transition-colors">
+                            <img
+                                src="/logo.png"
+                                alt="Logo"
+                                className="h-16 w-16 object-contain transition-transform duration-300 group-hover:scale-110"
+                            />
+                        </Link>
                     </div>
 
                     {/* 2. MIDDLE: Navigation Links */}
-                    {/* Removed absolute positioning. Added flex-1 and justify-center to center links. */}
                     <div className="hidden md:flex flex-1 justify-center items-center z-10">
-                        <ul className="flex items-center gap-1 bg-muted/40 px-1 py-1 rounded-full border border-border/50 shadow-sm">
+                        <ul className="flex items-center gap-1 bg-white/40 dark:bg-white/5 px-1.5 py-1.5 rounded-full border border-white/20 dark:border-white/10 shadow-sm backdrop-blur-md">
                             {navElements.map((navElement) => {
                                 const isActive = location.pathname === navElement.path;
+                                const Icon = navElement.icon;
+                                
                                 return (
                                     <li key={navElement.path}>
                                         <Link
                                             to={navElement.path}
                                             className={`
-                                                relative block px-4 py-2 rounded-full text-sm font-medium transition-all duration-300
+                                                relative flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-all duration-300
                                                 ${isActive
-                                                    ? "text-primary bg-primary/10 shadow-sm"
-                                                    : "text-muted-foreground hover:text-primary hover:bg-accent/50"
+                                                    ? "bg-primary text-primary-foreground shadow-md"
+                                                    : "text-neutral-600 dark:text-neutral-300 hover:text-primary hover:bg-white/50 dark:hover:bg-white/10"
                                                 }
                                             `}
                                         >
+                                            {Icon && <Icon size={16} />}
                                             {navElement.element}
-                                            {isActive && (
-                                                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
-                                            )}
                                         </Link>
                                     </li>
                                 );
@@ -82,55 +89,105 @@ export default function NavBar() {
                         </ul>
                     </div>
 
-                    {/* 3. RIGHT: Mode Toggle / Mobile Menu */}
-                    {/* Added md:flex-1 to take up equal space on the right side of desktop */}
-                    <div className="flex items-center justify-end w-auto md:flex-1">
-                        {/* Desktop Toggle */}
+                    {/* 3. RIGHT: User Info / Mode Toggle / Mobile Menu */}
+                    <div className="flex items-center justify-end w-auto md:flex-1 gap-4">
+                        
+                        {/* معلومات المستخدم - Desktop فقط */}
+                        {user && (
+                            <div className="hidden md:flex items">
+                                <Button 
+                                    className="cursor-pointer px-5 py-4  font-bold text-red-600 bg-red-300 rounded-full dark:bg-red-500/30"
+                                    onClick={handleLogout}
+                                    title="logout"
+                                >
+                                    Logout
+                                </Button>
+                            </div>
+                        )}
+
                         <div className="hidden md:block">
                             <ModeToggle />
                         </div>
 
-                        {/* Mobile Menu Toggle */}
-                        <div className="md:hidden flex items-center">
-                            <button
-                                onClick={() => setOpenMenu(!openMenu)}
-                                className="p-2 text-muted-foreground hover:text-primary transition-colors rounded-md hover:bg-accent"
-                                aria-label="Toggle menu"
-                            >
-                                {openMenu ? <X size={28} /> : <Menu size={28} />}
-                            </button>
-                        </div>
+                        <button
+                            onClick={() => setOpenMenu(!openMenu)}
+                            className="md:hidden p-2 text-neutral-600 dark:text-neutral-200 hover:bg-primary/20 rounded-full transition-all"
+                            aria-label="Toggle menu"
+                        >
+                            {openMenu ? <X size={24} /> : <Menu size={24} />}
+                        </button>
                     </div>
                 </div>
 
                 {/* Mobile Menu Dropdown */}
                 {openMenu && (
-                    <div className="md:hidden w-full border-t border-border bg-background/95 backdrop-blur-xl absolute top-full left-0 shadow-lg animate-in fade-in slide-in-from-top-2 duration-200">
-                        <ul className="flex flex-col gap-2 p-6">
+                    <div className="md:hidden w-full absolute top-full left-0 mt-2 mx-4 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl border border-white/20 dark:border-white/10 rounded-2xl shadow-2xl animate-in fade-in slide-in-from-top-2 duration-300 overflow-hidden">
+                        <ul className="flex flex-col gap-1 p-2">
+                            
+                            {/* معلومات المستخدم - Mobile */}
+                            {user && (
+                                <>
+                                    <li className="px-4 py-3 border-b border-border/50">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                                                <User size={20} className="text-primary" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
+                                                    {user.name}
+                                                </p>
+                                                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                                                    {user.email}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </>
+                            )}
+
+                            {/* Navigation Links */}
                             {navElements.map((navElement) => {
                                 const isActive = location.pathname === navElement.path;
+                                const Icon = navElement.icon;
+                                
                                 return (
                                     <li key={navElement.path}>
                                         <Link
                                             to={navElement.path}
-                                            onClick={() => setOpenMenu(false)} // Close menu on click
+                                            onClick={() => setOpenMenu(false)}
                                             className={`
-                                                flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-200 border block
+                                                flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
                                                 ${isActive
-                                                    ? "bg-primary/10 border-primary/20 text-primary font-medium"
-                                                    : "border-transparent hover:bg-accent/50 text-muted-foreground hover:text-foreground"
+                                                    ? "bg-primary/10 text-primary font-bold"
+                                                    : "text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5"
                                                 }
                                             `}
                                         >
+                                            {Icon && <Icon size={18} />}
                                             {navElement.element}
-                                            {isActive && (
-                                                <div className="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(42,198,158,0.6)]" />
-                                            )}
                                         </Link>
                                     </li>
                                 );
                             })}
-                            <li className="mt-4 pt-4 border-t border-border flex justify-center">
+
+                            {/* Logout Button - Mobile */}
+                            {user && (
+                                <>
+                                    <li className="border-t border-border/50 my-2"></li>
+                                    <li>
+                                        <button
+                                            onClick={handleLogout}
+                                            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all duration-200"
+                                        >
+                                            <LogOut size={18} />
+                                            Logout
+                                        </button>
+                                    </li>
+                                </>
+                            )}
+
+                            <li className="border-t border-border/50 my-2"></li>
+                            <li className="flex justify-center py-2">
                                 <ModeToggle />
                             </li>
                         </ul>
