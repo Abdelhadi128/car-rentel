@@ -83,7 +83,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
         $user = Auth::user();
-        $user['image'] = url('storage/'.$user->image);
+        // $user['image'] = url('storage/'.$user->image);
         return response()->json([
             'message'=>'Successfully logged in',
             'data' => Auth::user(),

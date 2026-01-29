@@ -18,7 +18,7 @@ interface FormErrors {
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginForm() {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const { login } = useAuth();
 
   const [formData, setFormData] = useState<FormData>({
@@ -89,11 +89,9 @@ export default function LoginForm() {
     setIsSubmitting(true);
 
     try {
-      const response = await login({...formData, remember:false});
+      await login({...formData, remember:false});
       
-      if (response.success) {
-        navigate("/dashboard");
-      }
+
     } catch (error) {
       console.error("Login error:", error);
       // Optionally set a general error message

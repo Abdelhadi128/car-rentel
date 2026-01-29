@@ -3,27 +3,28 @@ import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, Dr
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge"; 
 import { Users, Settings, Tag, ArrowRight } from "lucide-react";
+import { useCars } from "@/context/carContext";
+// const carsList = [
+//     { id: 2, license_plate: "MA-67890", image: "https://autohub.ma/wp-content/uploads/2025/02/dacia-duster-2025.png", car_type: "SUV", transmission_type: "Manual", seats: 5, name: "Dacia Duster", price_per_day: 450, status: "available" },
+//     { id: 3, license_plate: "MA-11223", image: "https://autohub.ma/wp-content/uploads/2024/05/peugeot-208-1.webp", car_type: "Hatchback", transmission_type: "Manual", seats: 5, name: "Peugeot 208", price_per_day: 300, status: "available" },
+//     { id: 7, license_plate: "MA-22334", image: "https://autohub.ma/wp-content/uploads/2024/05/fiat-500c.png", car_type: "Compact", transmission_type: "Manual", seats: 4, name: "Fiat 500", price_per_day: 280, status: "available" },
+//     { id: 8, license_plate: "MA-55667", image: "https://autohub.ma/wp-content/uploads/2024/06/kia-sportage-maroc.webp", car_type: "SUV", transmission_type: "Automatic", seats: 5, name: "Kia Sportage", price_per_day: 520, status: "available" },
+//     { id: 9, license_plate: "MA-88990", image: "https://autohub.ma/wp-content/uploads/2024/07/bmw-serie-3-maroc-768x398.png", car_type: "Sedan", transmission_type: "Automatic", seats: 5, name: "BMW 320i", price_per_day: 900, status: "rented" },
+//     { id: 4, license_plate: "MA-44556", image: "https://autohub.ma/wp-content/uploads/2024/06/volkswagen-golf-maroc-1.webp", car_type: "Hatchback", transmission_type: "Automatic", seats: 5, name: "Volkswagen Golf", price_per_day: 750, status: "maintenance" },
+//     { id: 5, license_plate: "MA-77889", image: "/images/hyundai.png", car_type: "SUV", transmission_type: "Automatic", seats: 5, name: "Hyundai Tucson", price_per_day: 550, status: "available" },
+//     { id: 6, license_plate: "MA-99001", image: "/images/mercedess.png", car_type: "Sedan", transmission_type: "Automatic", seats: 5, name: "Mercedes-Benz C200", price_per_day: 800, status: "rented" },
+//     { id: 1, license_plate: "MA-12345", image: "/images/toyota.png", car_type: "Sedan", transmission_type: "Automatic", seats: 5, name: "Toyota Corolla", price_per_day: 350, status: "available" },
+//   ];
 
-const carsList = [
-    { id: 2, license_plate: "MA-67890", image: "https://autohub.ma/wp-content/uploads/2025/02/dacia-duster-2025.png", car_type: "SUV", transmission_type: "Manual", seats: 5, name: "Dacia Duster", price_per_day: 450, status: "available" },
-    { id: 3, license_plate: "MA-11223", image: "https://autohub.ma/wp-content/uploads/2024/05/peugeot-208-1.webp", car_type: "Hatchback", transmission_type: "Manual", seats: 5, name: "Peugeot 208", price_per_day: 300, status: "available" },
-    { id: 7, license_plate: "MA-22334", image: "https://autohub.ma/wp-content/uploads/2024/05/fiat-500c.png", car_type: "Compact", transmission_type: "Manual", seats: 4, name: "Fiat 500", price_per_day: 280, status: "available" },
-    { id: 8, license_plate: "MA-55667", image: "https://autohub.ma/wp-content/uploads/2024/06/kia-sportage-maroc.webp", car_type: "SUV", transmission_type: "Automatic", seats: 5, name: "Kia Sportage", price_per_day: 520, status: "available" },
-    { id: 9, license_plate: "MA-88990", image: "https://autohub.ma/wp-content/uploads/2024/07/bmw-serie-3-maroc-768x398.png", car_type: "Sedan", transmission_type: "Automatic", seats: 5, name: "BMW 320i", price_per_day: 900, status: "rented" },
-    { id: 4, license_plate: "MA-44556", image: "https://autohub.ma/wp-content/uploads/2024/06/volkswagen-golf-maroc-1.webp", car_type: "Hatchback", transmission_type: "Automatic", seats: 5, name: "Volkswagen Golf", price_per_day: 750, status: "maintenance" },
-    { id: 5, license_plate: "MA-77889", image: "/images/hyundai.png", car_type: "SUV", transmission_type: "Automatic", seats: 5, name: "Hyundai Tucson", price_per_day: 550, status: "available" },
-    { id: 6, license_plate: "MA-99001", image: "/images/mercedess.png", car_type: "Sedan", transmission_type: "Automatic", seats: 5, name: "Mercedes-Benz C200", price_per_day: 800, status: "rented" },
-    { id: 1, license_plate: "MA-12345", image: "/images/toyota.png", car_type: "Sedan", transmission_type: "Automatic", seats: 5, name: "Toyota Corolla", price_per_day: 350, status: "available" },
-  ];
-
-export default function CarsDrawer({ cars }) {
+export default function CarsDrawer() {
+  const {cars} = useCars()
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full h-full">
       {cars.map((car, key: number) => (
         <Drawer key={key} direction="left">
           <DrawerTrigger asChild>
             <button className="min-w-full h-full p-0 m-0 rounded-2xl border-0 bg-transparent">
-              <CarCard key={key} car={car} carsList={carsList[key]} />
+              <CarCard car={car} />
             </button>
           </DrawerTrigger>
 
@@ -57,7 +58,7 @@ export default function CarsDrawer({ cars }) {
                 {/* Hero Image */}
                 <div className="w-full h-72 rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 mb-8 shadow-lg border border-border dark:border-white/5">
                   <img 
-                    src={carsList[key]?.image || 'https://tse1.mm.bing.net/th/id/OIP.rkNVgUktHOOnzYM2C35_IwHaHa?w=1200&h=1200&rs=1&pid=ImgDetMain&o=7&rm=3'}
+                    src={car.image}
                     alt={car.name} 
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out" 
                   />
@@ -92,13 +93,13 @@ export default function CarsDrawer({ cars }) {
                 </div>
 
                 {/* Pricing Section - Fixed Gradient Class */}
-                <div className="p-6 rounded-2xl bg-gradient-to-br from-primary/5 to-transparent dark:from-primary/10 dark:to-transparent border border-primary/10 dark:border-primary/20 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+                <div className="p-6 rounded-2xl bg-linear-to-br from-primary/5 to-transparent dark:from-primary/10 dark:to-transparent border border-primary/10 dark:border-primary/20 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
                   <div className="text-center sm:text-left">
                     <p className="text-sm font-semibold text-muted-foreground mb-1">Total Price</p>
                     <p className="text-xs text-muted-foreground">Includes taxes and fees</p>
                   </div>
                   <div className="text-center sm:text-right">
-                    <span className="text-3xl font-black text-primary tracking-tight">{carsList[key]?.price_per_day}</span>
+                    <span className="text-3xl font-black text-primary tracking-tight">{car.price_per_day}</span>
                     <span className="text-sm font-bold text-muted-foreground"> / day</span>
                   </div>
                 </div>

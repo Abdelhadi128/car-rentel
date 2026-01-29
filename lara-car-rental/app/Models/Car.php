@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Car extends Model
 {
@@ -18,6 +19,12 @@ class Car extends Model
         'price_per_day',
         'status',
     ];
+
+    protected $appends = ['image_url'];
+
+    public function getImageUrlAttribute (){
+        return Storage::url($this->image);
+    }
 
     public function reservations(){
         return $this->hasMany(Reservation::class);

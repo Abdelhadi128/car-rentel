@@ -113,7 +113,7 @@ export default function ProfilePage() {
             setIsSubmitting(false)
         }
     }
-
+    console.log(user)
     return (
         <div className="h-full min-h-screen w-full mt-20 bg-primary-50 dark:bg-neutral-900 flex flex-col items-center justify-center p-5">
             <H1 className="bg-linear-to-r from-primary-500 to-primary-600 dark:from-primary-400 dark:to-primary-600 bg-clip-text text-transparent">Profile Page</H1> 
@@ -121,7 +121,7 @@ export default function ProfilePage() {
                 <div className="mt-3 w-full flex flex-col items-center">
                     <div className="relative flex flex-1 items-center">
                         <img
-                            src={user.avatar_url}
+                            src={user.avatar_url ? user.avatar_url : '/public/images/default_profile.jpg'}
                             alt="Preview"
                             className="w-36 h-36 object-cover rounded-full border-2 border-gray-300"
                         />

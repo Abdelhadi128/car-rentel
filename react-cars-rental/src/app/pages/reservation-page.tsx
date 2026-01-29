@@ -11,6 +11,7 @@ import { useReservation } from "@/hooks/useReservation";
 import { reservationService } from "@/services/reservation/reservationService";
 import { validateDateRange } from "@/utils/dateHelper";
 import Loading from "@/components/screens/loading";
+import { Input } from "@/components/ui/input";
 
 export default function ReservationPage() {
   const {user} = useAuth()
@@ -48,11 +49,11 @@ export default function ReservationPage() {
     ? reservationService.calculateDays(formData.startDate, formData.endDate)
     : 0;
 
-  const totalPrice = car ? reservationService.calculateTotalPrice(formData.endDate, formData.startDate, car.price_per_day) : 0
+  const totalPrice = car ? reservationService.calculateTotalPrice( formData.startDate, formData.endDate, car.price_per_day) : 0
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>)=> {
     const {name, value} = e.target
-
+    console.log(name, value)
     setFormData((prev)=> ({...prev, [name]: value}))
 
     setErrors((prev)=>({
@@ -109,7 +110,7 @@ export default function ReservationPage() {
   }
   
   return (
-    <section className="w-full min-h-screen flex flex-col items-center justify-center relative overflow-hidden">
+    <section className="w-full mt-17 min-h-screen flex flex-col items-center justify-center relative overflow-hidden">
       
       {/* Video Background */}
       <video 
@@ -173,9 +174,11 @@ export default function ReservationPage() {
                   <label className="text-sm font-semibold text-foreground flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-primary" /> Start Date
                   </label>
-                  <input 
+                  <Input 
                     disabled={submitting}
                     onChange={handleChange}
+                    name="startDate"
+                    // onSelect={handleChange}
                     type="date" 
                     className={`w-full h-11 px-3 rounded-lg border border-input bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all ${errors.startDate ? 'border-red-500' : ''}`}
                   />
@@ -186,9 +189,10 @@ export default function ReservationPage() {
                   <label className="text-sm font-semibold text-foreground flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-primary" /> End Date
                   </label>
-                  <input 
+                  <Input 
                     disabled={submitting}
                     onChange={handleChange} 
+                    name="endDate"
                     type="date" 
                     className={`w-full h-11 px-3 rounded-lg border border-input bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all ${errors.endDate ? 'border-red-500' : ''}`}
                   />
@@ -213,6 +217,13 @@ export default function ReservationPage() {
                 <div className="flex justify-between items-center text-sm px-1">
                   <span className="text-muted-foreground font-medium">Duration:</span>
                   <span className="font-bold">{days} day{days > 1 ? 's' : ''}</span>
+                </div>
+              )}
+
+              {totalPrice > 0 && (
+                <div className="flex justify-between items-center text-sm px-1">
+                  <span className="text-muted-foreground font-medium">Total price:</span>
+                  <span className="font-bold">{totalPrice}</span>
                 </div>
               )}
 

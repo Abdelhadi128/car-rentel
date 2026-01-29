@@ -5,71 +5,75 @@ import { useEffect, useState } from "react"
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination"
 import CarsDrawer from "@/components/screens/home/cars-drawer"
 import Loading from "@/components/screens/loading"
+import { useCars } from "@/context/carContext"
 
 export default function HomePage() {
-  const [cars, setCars] = useState([])
+  // const [cars, setCars] = useState([])
   const [currentPage , setCurrentPage] = useState(1);
-  const [lastPage , setLastPage] = useState(1);
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(false);
+  // const [lastPage , setLastPage] = useState(1);
+  // const [total, setTotal] = useState(0)
+  // const [loading, setLoading] = useState(false);
 
-  useEffect(()=>{
-    const fetchCars = async() =>{
-      setLoading(true);
-      try{
-        const res = await axios.get(`http://localhost:8000/api/car?page=${currentPage}`);
-        const {data} = res;
-        console.log(data.cars);
-        setCars(data.cars.data);
-        setCurrentPage(data.cars.current_page)
-        setLastPage(data.cars.last_page)
-        setTotal(data.cars.total)
+  const {loading, cars} = useCars()
+  // console.log('CARS',cars)
 
-      }catch(err){
-        console.error(err);
-      }finally{
-        setLoading(false)
-      }
-    }
-    fetchCars();
-    console.log(cars)
-  }, [currentPage])
+  // useEffect(()=>{
+  //   const fetchCars = async() =>{
+  //     setLoading(true);
+  //     try{
+  //       const res = await axios.get(`http://localhost:8000/api/car?page=${currentPage}`);
+  //       const {data} = res;
+  //       console.log(data.cars);
+  //       setCars(data.cars.data);
+  //       setCurrentPage(data.cars.current_page)
+  //       setLastPage(data.cars.last_page)
+  //       setTotal(data.cars.total)
 
-  const handlePageChange = (page:number) =>{
-    if(page >= 1 && page <= lastPage){
-      setCurrentPage(page);
-      window.scrollTo({top:0, behavior:'smooth'})
-    }
-  }
+  //     }catch(err){
+  //       console.error(err);
+  //     }finally{
+  //       setLoading(false)
+  //     }
+  //   }
+  //   fetchCars();
+  //   console.log(cars)
+  // }, [currentPage])
 
-  const getPageNumbers = () => {
-    const pages = []
-    const maxPagesToShow = 5
+  // const handlePageChange = (page:number) =>{
+  //   if(page >= 1 && page <= lastPage){
+  //     setCurrentPage(page);
+  //     window.scrollTo({top:0, behavior:'smooth'})
+  //   }
+  // }
+
+  // const getPageNumbers = () => {
+  //   const pages = []
+  //   const maxPagesToShow = 5
     
-    if (lastPage <= maxPagesToShow) {
-      for (let i = 1; i <= lastPage; i++) {
-        pages.push(i)
-      }
-    } else {
-      if (currentPage <= 3) {
-        for (let i = 1; i <= 4; i++) pages.push(i)
-        pages.push('ellipsis')
-        pages.push(lastPage)
-      } else if (currentPage >= lastPage - 2) {
-        pages.push(1)
-        pages.push('ellipsis')
-        for (let i = lastPage - 3; i <= lastPage; i++) pages.push(i)
-      } else {
-        pages.push(1)
-        pages.push('ellipsis')
-        for (let i = currentPage - 1; i <= currentPage + 1; i++) pages.push(i)
-        pages.push('ellipsis')
-        pages.push(lastPage)
-      }
-    }
+  //   if (lastPage <= maxPagesToShow) {
+  //     for (let i = 1; i <= lastPage; i++) {
+  //       pages.push(i)
+  //     }
+  //   } else {
+  //     if (currentPage <= 3) {
+  //       for (let i = 1; i <= 4; i++) pages.push(i)
+  //       pages.push('ellipsis')
+  //       pages.push(lastPage)
+  //     } else if (currentPage >= lastPage - 2) {
+  //       pages.push(1)
+  //       pages.push('ellipsis')
+  //       for (let i = lastPage - 3; i <= lastPage; i++) pages.push(i)
+  //     } else {
+  //       pages.push(1)
+  //       pages.push('ellipsis')
+  //       for (let i = currentPage - 1; i <= currentPage + 1; i++) pages.push(i)
+  //       pages.push('ellipsis')
+  //       pages.push(lastPage)
+  //     }
+  //   }
     
-    return pages
-  }
+  //   return pages
+  // }
 
   return (
     <main className="flex w-full min-h-screen flex-col items-center">
@@ -164,10 +168,10 @@ export default function HomePage() {
               <Loading/>
           ):(
             <>
-              <CarsDrawer cars={cars}/>
+              <CarsDrawer />
             
               {/* Shadcn Pagination */}
-              {lastPage > 1 && (
+              {/* {lastPage > 1 && (
                 <div className="mt-8 flex justify-center">
                     <Pagination>
                     <PaginationContent>
@@ -203,9 +207,9 @@ export default function HomePage() {
                         />
                       </PaginationItem>
                     </PaginationContent>
-                  </Pagination>
-                </div>
-              )}
+                  </Pagination> */}
+                {/* </div>
+              )} */}
           </>
           )}
         </div>

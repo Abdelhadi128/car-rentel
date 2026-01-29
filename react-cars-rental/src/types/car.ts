@@ -2,6 +2,7 @@ export type Car = {
     id: number;
     license_id: string;
     image: string;
+    image_url: string;
     car_type: string;
     transmission_type: string;
     seats: number;
@@ -25,11 +26,10 @@ export interface CreateCarData  {
 
 export interface UpdateCarData  {
     license_id: string;
-    image: string;
     car_type: string;
     transmission_type: string;
-    seats: number;
+    seats: number | null;
     name: string;
-    price_per_day: number;
+    price_per_day: number | null;
     status: string;
 }
