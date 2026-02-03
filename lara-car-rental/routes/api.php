@@ -34,7 +34,7 @@ Route::apiResource('reservation', ReservationController::class)->middleware('aut
 
 //Cars
 
-Route::apiResource('car', CarController::class);
+Route::apiResource('cars', CarController::class);
 
 
 // Maintenance

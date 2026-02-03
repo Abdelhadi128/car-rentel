@@ -34,10 +34,17 @@ class CarController extends Controller
         ]);
     }
 
+    public function uploadImage(CarRequest $request){
+        if($request->hasFile('image')){
+            return $request->file('image')->store('cars', 'public');
+        }
+        return null;
+    }
+
     /**
      * Store a newly created resource in storage.
      */
-    public function store(CarRequest $car)
+    public function store(CarRequest $request)
     {
         if(!Gate::allows('only_admins')){
             return response()->json([
@@ -46,10 +53,14 @@ class CarController extends Controller
         }
 
         try{
-            $car = $car->validated();
-            Car::create($car);
+            $car = $request->validated();
+
+            $this->uploadImage($request) && $car['image'] = $this->uploadImage($request);
+
+            $newCar = Car::create($car);
             return response()->json([
-                'message' => 'Car created successfully'
+                'message' => 'Car created successfully',
+                'data' => $newCar
             ],201);
         }catch(QueryException $e){
             return response()->json([

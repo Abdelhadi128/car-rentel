@@ -3,110 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { P } from "@/components/ui/typography"
 import type { Car } from "@/types/car";
 import { Cog, Tag, CalendarCheck, Heart } from "lucide-react"
-// import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-// Kept data exactly as you provided
-// const carsList = [
-//   {
-//     id: 2,
-//     license_plate: "MA-67890",
-//     image: "https://autohub.ma/dacia/duster/",
-//     car_type: "SUV",
-//     transmission_type: "Manual",
-//     seats: 5,
-//     name: "Dacia Duster",
-//     price_per_day: 450,
-//     status: "available",
-//   },
-//   {
-//     id: 3,
-//     license_plate: "MA-11223",
-//     image: "https://www.peugeot.ma/nos-modeles/new-208.html",
-//     car_type: "Hatchback",
-//     transmission_type: "Manual",
-//     seats: 5,
-//     name: "Peugeot 208",
-//     price_per_day: 300,
-//     status: "available",
-//   },
-//   {
-//     id: 4,
-//     license_plate: "MA-44556",
-//     image: "https://neuf.kifal.ma/VOLKSWAGEN/Golf",
-//     car_type: "Hatchback",
-//     transmission_type: "Automatic",
-//     seats: 5,
-//     name: "Volkswagen Golf",
-//     price_per_day: 400,
-//     status: "maintenance",
-//   },
-//   {
-//     id: 5,
-//     license_plate: "MA-77889",
-//     image: "/images/hyundai.png",
-//     car_type: "SUV",
-//     transmission_type: "Automatic",
-//     seats: 5,
-//     name: "Hyundai Tucson",
-//     price_per_day: 550,
-//     status: "available",
-//   },
-//   {
-//     id: 6,
-//     license_plate: "MA-99001",
-//     image: "/images/mercedess.png",
-//     car_type: "Sedan",
-//     transmission_type: "Automatic",
-//     seats: 5,
-//     name: "Mercedes-Benz C200",
-//     price_per_day: 800,
-//     status: "rented",
-//   },
-//   {
-//     id: 7,
-//     license_plate: "MA-22334",
-//     image: "https://motorvillage.ma/fiat-500-start/",
-//     car_type: "Compact",
-//     transmission_type: "Manual",
-//     seats: 4,
-//     name: "Fiat 500",
-//     price_per_day: 280,
-//     status: "available",
-//   },
-//   {
-//     id: 8,
-//     license_plate: "MA-55667",
-//     image: "https://www.kiamagog.com/vehicules-neufs/kia-sportage-hev-phev-2025/?srsltid=AfmBOopLPAHCOzqU0i_JblAbYwfzBJdNO8mzdTptF-rokLiKBZGEbhBS",
-//     car_type: "SUV",
-//     transmission_type: "Automatic",
-//     seats: 5,
-//     name: "Kia Sportage",
-//     price_per_day: 520,
-//     status: "available",
-//   },
-//   {
-//     id: 9,
-//     license_plate: "MA-88990",
-//     image: "https://www.pngplay.com/image/427230",
-//     car_type: "Sedan",
-//     transmission_type: "Automatic",
-//     seats: 5,
-//     name: "BMW 320i",
-//     price_per_day: 900,
-//     status: "rented",
-//   },
-//   {
-//     id: 1,
-//     license_plate: "MA-12345",
-//     image: "/images/toyota.png",
-//     car_type: "Sedan",
-//     transmission_type: "Automatic",
-//     seats: 5,
-//     name: "Toyota Corolla",
-//     price_per_day: 350,
-//     status: "available",
-//   },
-// ];
 
 export default function CarCard({ car }: { car: Car}) {
   const navigate = useNavigate()
@@ -179,10 +76,10 @@ export default function CarCard({ car }: { car: Car}) {
 
         {/* Button - Design Updated */}
         <div className="mt-2">
-          <Button className="w-full h-11 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl shadow-md transition-all" onClick={()=>navigate(`reservation/${car.id}`)}>
+          <div className="w-full h-11 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl shadow-md transition-all" onClick={()=>navigate(`reservation/${car.id}`)}>
             <CalendarCheck className="mr-2 h-4 w-4" />
             Reserve Now
-          </Button>
+          </div>
         </div>
 
       </CardContent>

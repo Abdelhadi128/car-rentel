@@ -53,14 +53,12 @@ export const AuthProvider = ({ children }: {children: React.ReactNode}) => {
       // 2. Login
       const res = await api.post('/api/login', credentials);
       console.log(res.data.data);
-      setUser(res.data.data)
       
       // 3. Fetch User
       const userRes = await api.get('/api/user');
-      // setUser(userRes.data);
+      setUser(userRes.data);
       // 4. Set user to localstorege
-
-      return { success: true };
+      return { success: true , user:userRes.data  };
     } catch (error) {
     // console.error('Login error details:', error.response?.data);
     // console.error('Status:', error.response?.status);

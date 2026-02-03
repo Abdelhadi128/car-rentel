@@ -90,7 +90,7 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateUserRequest $request, User $user)
+    public function update(UserRequest $request, User $user)
     {
         if(!Gate::allows('only_admins') && $user->id !== Auth::user()->id){
             return response()->json(['message'=> 'You are not authorized to perform this action.'],403);
@@ -147,7 +147,7 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
-        if(!Gate::allows('only_admins')){
+        if(!Gate::allows('only_admins') && Auth::user()->id !== $user->id){
             return response()->json([
                 'message' => 'You are not authorized to perform this action.'
             ], 403);

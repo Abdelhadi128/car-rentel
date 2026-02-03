@@ -23,7 +23,7 @@ class Car extends Model
     protected $appends = ['image_url'];
 
     public function getImageUrlAttribute (){
-        return Storage::url($this->image);
+        return $this->image ? url('storage/' . $this->image) : null;
     }
 
     public function reservations(){

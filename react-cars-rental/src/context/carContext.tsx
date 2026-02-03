@@ -1,6 +1,6 @@
 // context/CarsContext.tsx
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import { type Car, type UpdateCarData} from '@/types/car'
+import { type Car, type CreateCarData, type UpdateCarData} from '@/types/car'
 import toast from 'react-hot-toast';
 import { CarsService } from '@/services/cars/cars';
 
@@ -9,10 +9,14 @@ interface CarsContextType {
   setCars: React.Dispatch<React.SetStateAction<Car[]>>;
   loading: boolean;
   error: string | null;
+  searchQuery: string;
+  setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
+  filteredCars: Car[] | null;
   getCarById: (id: number) => Car | undefined;
   fetchCars: () => Promise<void>;
   deleteCar: (id: number)=> Promise<{success: boolean, message?: string}>;
-  updateCar: (id: number, data: UpdateCarData)=> Promise<{success:boolean, messag?: string, car?: Car}>
+  updateCar: (id: number, data: UpdateCarData)=> Promise<{success:boolean, message?: string, car?: Car}>
+  createNewCar: (data: CreateCarData)=> Promise<{success:boolean, message?: string}>
 }
 
 const CarsContext = createContext<CarsContextType | undefined>(undefined);
@@ -21,6 +25,13 @@ export const CarsProvider = ({ children }: { children: ReactNode }) => {
   const [cars, setCars] = useState<Car[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  const filteredCars = React.useMemo(() => {
+    if (!searchQuery) return null;
+    const q = searchQuery.toLowerCase();
+    return cars.filter((car) => car.name.toLowerCase().includes(q));
+  }, [cars, searchQuery]);
 
   const fetchCars = async () => {
     setLoading(true);
@@ -50,7 +61,6 @@ export const CarsProvider = ({ children }: { children: ReactNode }) => {
   const deleteCar = async (id : number)=>{
     try{
       await CarsService.deleteCar(id)
-      toast.success('Car deleted successfully')
       const newCarsList = cars.filter((car)=> car.id !== id)
       setCars(newCarsList)
       return {success: true}
@@ -65,16 +75,26 @@ export const CarsProvider = ({ children }: { children: ReactNode }) => {
       const res = await CarsService.updateCar(id, data)
 
       if(res.success){
-        cars.map((car)=>{
-          if(car.id == id){
-            return res.data
-          }
-        })
+        cars.map((car)=>(setCars((prev)=>([...prev, car.id === id ? res.data : car]))))
       }
       return {success: true, car: res.data}
-    }catch(error){
-      const message = error?.responde?.data?.message
+    }catch(error: any){
+      const message = error?.response?.data?.message
       return {success: false, message: message}
+    }
+  }
+
+
+  const createNewCar = async (data: CreateCarData)=> {
+    // console.log(cars)
+    try{
+      const res = await CarsService.createCar(data)
+      console.log(res.data)
+      setCars((prev)=> ([...prev, res.data]))
+      return {success: true}
+    }catch(error){
+      const message = error?.response?.data?.message 
+      return {success: false, message}
     }
   }
 
@@ -85,10 +105,14 @@ export const CarsProvider = ({ children }: { children: ReactNode }) => {
         loading,
         error,
         setCars,
+        searchQuery,
+        setSearchQuery,
+        filteredCars,
         deleteCar,
         updateCar,
         getCarById,
         fetchCars,
+        createNewCar
       }}
     >
       {children}

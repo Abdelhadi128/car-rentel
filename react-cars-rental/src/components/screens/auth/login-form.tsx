@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import toast from "react-hot-toast";
+import { UserRole } from "@/types";
 
 interface FormData {
   email: string;
@@ -20,7 +22,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function LoginForm() {
   // const navigate = useNavigate();
   const { login } = useAuth();
-
+  const navigate = useNavigate();
   const [formData, setFormData] = useState<FormData>({
     email: "",
     password: "",
@@ -89,7 +91,13 @@ export default function LoginForm() {
     setIsSubmitting(true);
 
     try {
-      await login({...formData, remember:false});
+      const result = await login({...formData, remember:false});
+      if (result.success) {
+        toast.success("Logged in successfully!");
+        navigate(result?.user?.role === UserRole.Admin ? "/admin" : "/");
+      }else {
+        toast.error("Login failed. Please check your credentials.");
+      }
       
 
     } catch (error) {

@@ -1,9 +1,15 @@
 import api from '../api'
-import { type UpdateUserData, type User } from '@/types'
+import { type UpdateUserData } from '@/types'
 
 export const userService ={
+    // Get all users
+    getAll : async () => {
+        const res = await api.get('/api/users');
+        return res.data ;
+    },
+    
     // Update user profile
-    updateProfile : async (id:number, data: UpdateUserData) => {
+    updateProfile : async (id:number, data) => {
         const res = await api.put(`/api/users/${id}`, data);
         return res.data;
     },
@@ -21,9 +27,7 @@ export const userService ={
     },
 
     // Delete account
-    DeleteAccount : async(password: string)=>{
-        await api.delete(`/api/users`, {
-            data: {password}
-        })
+    deleteUser : async(id: number)=>{
+        return await api.delete(`/api/users/${id}`);
     }
 }

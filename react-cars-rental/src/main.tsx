@@ -6,16 +6,19 @@ import App from '@/app/index.tsx'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext.tsx'
 import { CarsProvider } from './context/carContext.tsx'
+import { UsersProvider } from './providers/users-provider.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
       <CarsProvider>
-        <BrowserRouter>
-          <ThemeProvider defaultTheme='light' storageKey='vite-ui-theme'>
-            <App/>
-          </ThemeProvider>
-        </BrowserRouter>
+        <UsersProvider>
+          <BrowserRouter>
+            <ThemeProvider defaultTheme='light' storageKey='vite-ui-theme'>
+              <App/>
+            </ThemeProvider>
+          </BrowserRouter>
+        </UsersProvider>
       </CarsProvider>
     </AuthProvider>
   </StrictMode>

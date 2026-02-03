@@ -5,16 +5,10 @@ import LoginPage from "@/app/auth/login-page";
 import ProfilePage from "@/app/pages/profile-page";
 import ReservationPage from "@/app/pages/reservation-page";
 import GuestRoute from "@/components/guards/guest-route";
-import ReservationHistoriquePage from "@/app/pages/reservation-historique-page";
-// import ReservationSection from "@/app/pages/reservation-page";
+import CarsPage from "@/app/pages/admin/cars_page";
+import { H1 } from "@/components/ui/typography";
+import UsersPage from "@/app/pages/admin/users-page";
 
-// interface RouteConfig {
-//   path: string;
-//   element: JSX.Element;
-//   isIndex?: boolean;
-//   requiresAuth?: boolean;
-//   roles?: string[];
-// }
 
 export const PUBLIC_ROUTES = [
     {
@@ -35,7 +29,7 @@ export const AUTH_ROUTES = [
     {
         path: '/login',
         element: (
-            <GuestRoute redirectTo='/'>
+            <GuestRoute >
                 <LoginPage authType="login"/>
             </GuestRoute>
         )
@@ -43,7 +37,7 @@ export const AUTH_ROUTES = [
     {
         path: '/register',
         element: (
-            <GuestRoute redirectTo='/'>
+            <GuestRoute>
                 <LoginPage authType="register"/>
             </GuestRoute>
         )
@@ -65,11 +59,25 @@ export const PROTECTED_ROUTES = [
     }
 ]
 
-// export const ADMIN_ROUTES= [
-//   {
-//     path: '/admin',
-//     element: <AdminPage />,
-//     requiresAuth: true,
-//     roles: ['admin', 'super_admin'],
-//   },
-// ];
+export const ADMIN_ROUTES= [
+  {
+    path: '/admin/cars',
+    element: <CarsPage />,
+  },
+  {
+    path: '/admin/users',
+    element: <UsersPage/>,
+  },
+  {
+    path: '/admin/reservations',
+    element: <H1 className="mt-20">Reservations Page</H1>,
+  },
+  {
+    path: '/admin/car_maintenance',
+    element: <H1 className="mt-20">Car Maintenance Page</H1>,
+  },
+  {
+    path: '/admin',
+    element: <H1 className="mt-20">Dashboard Page</H1>,
+  },
+];

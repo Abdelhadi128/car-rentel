@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UserRequest extends FormRequest
 {
@@ -21,11 +22,12 @@ class UserRequest extends FormRequest
      */
     public function rules(): array
     {
+        $user = $this->route('user');
         return [
             "first_name" => ["required", "string", "max:255"],
             "last_name" => ["required", "string", "max:255"],
             "image" => ["nullable", "file", "mimetypes:image/png,image/jpeg,image/jpg,image/svg+xml", "max:2048"],
-            "email" => ["required", "string", "email", "max:255", "unique:users,email"],
+            "email" => ["required", "email", Rule::unique('users', 'email')->ignore($user?->id), "max:255"],
             "role" => ['string'],
             "phone" => ["nullable", "string", "max:20"],
         ];

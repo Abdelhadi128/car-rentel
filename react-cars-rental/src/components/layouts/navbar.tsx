@@ -5,6 +5,7 @@ import { ModeToggle } from "../ui/mode-toggle";
 import { useAuth } from "@/context/AuthContext";
 import Loading from "../screens/loading";
 import { Button } from "../ui/button";
+import NavbarSearch from "../ui/navbar-search";
 
 export default function NavBar() {
     const location = useLocation();
@@ -12,7 +13,6 @@ export default function NavBar() {
     const { user, logout, loading } = useAuth();
     const navigate = useNavigate();
 
-    // ✅ روابط مختلفة حسب حالة المستخدم
     const guestNavElements = [
         { path: "/", element: "Home" },
         { path: "/about", element: "About" },
@@ -27,9 +27,15 @@ export default function NavBar() {
         { path: "/profile", element: "Profile", icon: User },
     ];
 
-    // اختيار الروابط المناسبة
-    const navElements = user ? userNavElements : guestNavElements;
+    const AdminNavElements = [
+        {path: '/admin', element: 'Dashboard', icon: LayoutDashboard},
+        {path: '/admin/cars', element: 'Cars', icon: LayoutDashboard},
+        {path: '/admin/users', element: 'Users', icon: User},
+        {path: '/admin/reservations', element: 'Reservations', icon: History},
+    ]
 
+    // select nav elements based on user authentication status
+    const navElements = user ? (user.role === 'admin' ? AdminNavElements : userNavElements) : guestNavElements;
     const handleLogout = async () => {
         await logout();
         setOpenMenu(false);
@@ -91,10 +97,14 @@ export default function NavBar() {
 
                     {/* 3. RIGHT: User Info / Mode Toggle / Mobile Menu */}
                     <div className="flex items-center justify-end w-auto md:flex-1 gap-4">
-                        
-                        {/* معلومات المستخدم - Desktop فقط */}
+
+                        {/* <div className="hidden md:flex items-center">
+                            <NavbarSearch />
+                        </div> */}
+
+                        {/* Desktop */}
                         {user && (
-                            <div className="hidden md:flex items">
+                            <div className="hidden md:flex items-center">
                                 <Button 
                                     className="cursor-pointer px-5 py-4  font-bold text-red-600 bg-red-300 rounded-full dark:bg-red-500/30"
                                     onClick={handleLogout}
@@ -124,7 +134,7 @@ export default function NavBar() {
                     <div className="md:hidden w-full absolute top-full left-0 mt-2 mx-4 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl border border-white/20 dark:border-white/10 rounded-2xl shadow-2xl animate-in fade-in slide-in-from-top-2 duration-300 overflow-hidden">
                         <ul className="flex flex-col gap-1 p-2">
                             
-                            {/* معلومات المستخدم - Mobile */}
+                            {/* */}
                             {user && (
                                 <>
                                     <li className="px-4 py-3 border-b border-border/50">

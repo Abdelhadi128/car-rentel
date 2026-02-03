@@ -23,7 +23,7 @@ class CarRequest extends FormRequest
     {
         return [
             'license_plate'     => 'required|min:2',
-            'image'             => 'max:10240',
+            'image'             => "nullable|image|mimetypes:image/png,image/jpeg,image/jpg,image/svg+xml|max:2048",
             'car_type'          => 'required|in:Sedan,SUV,Hatchback',
             'transmission_type' => 'required|in:Manual,Automatic',
             'seats'             => 'required|integer|min:1',
