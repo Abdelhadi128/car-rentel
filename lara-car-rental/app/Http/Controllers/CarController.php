@@ -51,7 +51,7 @@ class CarController extends Controller
                 'message' => 'You are not authorized to perform this action.'
             ], 403);
         }
-
+        
         try{
             $car = $request->validated();
 
